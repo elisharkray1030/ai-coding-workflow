@@ -22,8 +22,8 @@ Only for issues and PRs that arrived from outside — bug reports, feature reque
 
 </details>
 
-Default: Muse Spark 1.3<br>
-Escalation: max effort if it keeps misclassifying (rare — inbound lane only)
+Default: GPT-6 Luna<br>
+Escalation: retry with clearer evidence/criteria if it misclassifies
 
 ---
 
@@ -40,8 +40,8 @@ An interview in rounds over a **design tree** (every decision branches into the 
 
 </details>
 
-Default: Muse Spark 1.3<br>
-Escalation: GLM 5.2 / Luna if the grill comes back shallow
+Default: GPT-6 Luna<br>
+Escalation: retry with the missing decision or evidence made explicit
 
 <details>
 <summary>to-spec:</summary>
@@ -53,8 +53,8 @@ Do NOT re-interview. It just writes.
 
 </details>
 
-Default: Muse Spark 1.3<br>
-Escalation: Luna if it misses nuance
+Default: GPT-6 Luna<br>
+Escalation: retry with the missing nuance made explicit
 
 <details>
 <summary>to-tickets:</summary>
@@ -66,36 +66,37 @@ Tracer-bullet tickets: narrow vertical slices through every layer (schema → AP
 
 </details>
 
-Default: Muse Spark 1.3<br>
-Escalation: Luna if tickets are wrong-sized
+Default: GPT-6 Luna<br>
+Escalation: retry with the sizing constraints made explicit
 
 <details>
 <summary>implement:</summary>
 
-`/tdd` at pre-agreed seams → typecheck regularly → full suite → `/code-review` → commit.
-- Code review is built in — it runs at the end of implement, no extra step to remember
-- After it commits, I ask if there's anything else to fix or build. If yes, we loop the whole pipeline (to-spec → to-tickets → implement → review) and do it again
+- `/tdd` at pre-agreed seams → typecheck regularly → commit at useful checkpoints → `/code-review` after every commit.
+- If review flags issues, implement the fixes, commit when appropriate, and review again. Stay in this fix/review loop until the review is green before moving to the next step or ticket.
+- After all planned steps are complete, run final QA across the integrated change: acceptance criteria, relevant full test suite, typecheck, lint, and other repo checks.
+- Commit when it creates a useful checkpoint; do not make a commit merely to trigger review. Review uncommitted work when needed to resolve findings, and ensure the final committed state has a green review.
 - Start implement in a **fresh session** — to-spec and to-tickets already wrote the spec + tickets into `.scratch/`, so the new session picks them up from disk with clean context
 
 </details>
 
-Default: Muse Spark 1.3<br>
-Escalation: max effort only — no model switch
+Default: DeepSeek V4.1 Flash<br>
+Escalation: switch the task to GPT-6 Luna if it repeatedly misses acceptance criteria after targeted corrections
 
 <details>
 <summary>code-review:</summary>
 
-Reviews `fixed-point...HEAD` (your commit/branch/tag, three-dot so it compares against the merge-base) on two parallel axes:
+Reviews `fixed-point...HEAD` (your commit/branch/tag, three-dot so it compares against the merge-base) on two parallel axes. During implementation, set the fixed point to the last reviewed commit so each new commit gets its own review; for a final or standalone review, use the appropriate branch or range:
 - **Standards** — repo standards + the Fowler smell baseline
 - **Spec** — does it match the originating spec? (found via commit refs, a path you passed, or `.scratch/`)
 
-The two reports stay separate and are never reranked. A change can pass one axis and fail the other. Discuss the findings, then `/implement` the agreed fixes and loop until clean.
-- Runs automatically at the end of every implement — use this stage standalone when you want a review on demand (a whole branch, a range)
+The two reports stay separate and are never reranked. A change can pass one axis and fail the other. Discuss the findings, then `/implement` the agreed fixes and repeat the review until both axes are clean.
+- Run after every commit during implementation; also use this stage standalone when you want a review on demand (a whole branch, a range)
 
 </details>
 
-Default: Muse Spark 1.3<br>
-Escalation: MiMo V2.5 Pro / MiniMax M3 if the review comes back thin
+Default: GPT-6 Luna<br>
+Escalation: run another focused review against the acceptance criteria
 
 ---
 
@@ -108,8 +109,8 @@ red→green at pre-agreed seams; no horizontal slicing, no tautological or impl-
 
 </details>
 
-Default: Muse Spark 1.3<br>
-Escalation: max effort only — never a model switch
+Default: DeepSeek V4.1 Flash for implementation; GPT-6 Luna for test planning and independent checking<br>
+Escalation: switch implementation to GPT-6 Luna if it repeatedly misses the agreed behaviour
 
 <details>
 <summary>domain-modeling:</summary>
@@ -118,8 +119,8 @@ the CONTEXT.md glossary + ADRs; the engine behind grill-with-docs. ADRs only whe
 
 </details>
 
-Default: Muse Spark 1.3<br>
-Escalation: GLM 5.2 / Luna if shallow
+Default: GPT-6 Luna<br>
+Escalation: retry with the relevant domain terms or decision criteria made explicit
 
 <details>
 <summary>diagnosing-bugs:</summary>
@@ -128,8 +129,8 @@ Escalation: GLM 5.2 / Luna if shallow
 
 </details>
 
-Default: Muse Spark 1.3<br>
-Escalation: GLM 5.2 (max effort) / Luna if the fix keeps failing
+Default: GPT-6 Luna for diagnosis and checking; use the implement routing for code changes<br>
+Escalation: re-check the reproduction and hypotheses; if DeepSeek repeatedly misses the fix criteria, switch implementation to GPT-6 Luna
 
 <details>
 <summary>research:</summary>
@@ -138,18 +139,18 @@ delegated fact-finding against high-trust sources; resolves wayfinder research t
 
 </details>
 
-Default: Muse Spark 1.3<br>
-Escalation: GLM 5.2 if it comes back thin
+Default: GPT-6 Luna<br>
+Escalation: retry with a narrower question and stronger primary sources
 
 <details>
 <summary>prototype:</summary>
 
-throwaway artifact to answer "how should it look / behave"; one command to run, no persistence, no polish. Defaults to Muse Spark 1.3 / MiMo (cheap throwaway code) — escalate to Luna for speed + image input on UI variants.
+throwaway artifact to answer "how should it look / behave"; one command to run, no persistence, no polish. Use GPT-6 Luna for the prototype and its design decisions.
 
 </details>
 
-Default: Muse Spark 1.3 / MiMo<br>
-Escalation: Luna
+Default: GPT-6 Luna<br>
+Escalation: iterate against the design question and acceptance criteria
 
 <details>
 <summary>handoff:</summary>
@@ -158,8 +159,8 @@ compacts the conversation into a doc for a fresh agent (saved to OS temp, not th
 
 </details>
 
-Default: Muse Spark 1.3<br>
-Escalation: GLM 5.2 (max effort) if it keeps losing context
+Default: GPT-6 Luna<br>
+Escalation: restate the handoff's goal and constraints if context is missing
 
 <details>
 <summary>improve-codebase-architecture:</summary>
@@ -168,8 +169,8 @@ architecture scan → visual HTML report; also the target when diagnosing-bugs p
 
 </details>
 
-Default: Muse Spark 1.3<br>
-Escalation: max effort if shallow · GLM 5.2 if still shallow
+Default: GPT-6 Luna<br>
+Escalation: run a focused follow-up scan for the unresolved seam
 
 <details>
 <summary>wayfinder:</summary>
@@ -184,5 +185,5 @@ grilling, scaled up — for work too big to hold in one session. Charts a **map*
 
 </details>
 
-Default: Muse Spark 1.3<br>
-Escalation: max effort if the map is wrong · GLM 5.2 / Luna if a grilling ticket stalls
+Default: GPT-6 Luna<br>
+Escalation: re-check the map against the destination and unresolved decisions
