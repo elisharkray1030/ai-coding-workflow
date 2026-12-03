@@ -1,6 +1,17 @@
 # Learning & iteration
 
-This is for me to document my workflow plan so things will change over time~. Models on Go... tools I have access too.. local models??! new models??! subscriptions??!.
+This is for me to document my workflow plan so things will change over time~. Models on Go... tools I have access to.. local models??! new models??! subscriptions??!.
+
+<details>
+<summary>1203: DeepSeek V4.1 Flash for implementation; GPT-6 Luna for planning and QA</summary>
+
+- DeepSeek V4.1 Flash is the implementation default; switch to GPT-6 Luna when it repeatedly misses acceptance criteria despite targeted corrections
+- GPT-6 Luna handles planning, QA, checking, research, prototyping, and review
+- Commit at useful implementation checkpoints, review every commit, fix and re-review findings until green, then move to the next step; run whole-project QA when all steps are complete
+- Current OpenCode Go model IDs: `opencode-go/deepseek-v4.1-flash` and `opencode-go/gpt-6-luna`
+- Keep checking current availability and pricing in the official Go docs; avoid embedding volatile estimates in routing guidance
+
+</details>
 
 <details>
 <summary>0907: Muse Spark 1.3 replaces DeepSeek V4 Flash</summary>

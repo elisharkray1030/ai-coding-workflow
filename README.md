@@ -20,7 +20,7 @@ Every stage runs on the **build** agent. Mid-stage: flip to `plan` to discuss wh
 ## The main pipeline
 
 ```
-idea → grilling → to-spec → to-tickets → implement → code-review
+idea → planning → implementation ↔ review/fix → next step → final QA
 ```
 
 ```mermaid
@@ -28,14 +28,18 @@ graph LR
     ID[Idea] --> GR[ /grilling]
     GR --> SP[ /to-spec]
     SP --> TK[ /to-tickets]
-    GR -->|"fits one window"| IM[ /implement · Muse Spark 1.3 strictly]
+    GR -->|"fits one window"| IM[ /implement · DeepSeek V4.1 Flash]
     TK -->|"multi-session"| IM
-    IM --> Q{Quality gate}
-    Q -->|Pass| CR[ /code-review]
-    Q -->|Fail| IM
-    CR --> LOOP{Anything else to fix or build?}
-    LOOP -->|More to build or fix| SP
-    LOOP -->|Nothing left| DN[Done]
+    IM --> CP{Commit useful checkpoint?}
+    CP -->|No: keep implementing| IM
+    CP -->|Yes| CR[ /code-review · GPT-6 Luna]
+    CR --> FIND{Findings?}
+    FIND -->|Yes| FIX[ /implement fixes]
+    FIX --> CR
+    FIND -->|No: review is green| NEXT{More steps or tickets?}
+    NEXT -->|Yes| IM
+    NEXT -->|No| QA[Final whole-project QA]
+    QA --> DN[Done]
 
     EXT[/External issue or PR/] --> TR[ /triage]
     TR -->|agent brief| IM
@@ -50,12 +54,12 @@ graph LR
     class ID red
     class GR,SP purple
     class TK,TR blue
-    class IM orange
+    class IM,FIX orange
     class CR teal
-    class DN green
+    class QA,DN green
 ```
 
-A fuzzy idea walks in, gets grilled into shape, then built and reviewed before it ships. How far down the chain it goes depends on size — see below. Work that arrives from outside — bug reports, feature requests, unannounced PRs — enters through the triage lane (see [skills.md](skills.md)): verified, briefed, then dropped into the same implement queue.
+A fuzzy idea gets planned, then built in steps. Commit at useful checkpoints; review each commit, fix findings, and repeat until the review is green before moving to the next step. Once all steps are done, run final QA across the complete change. How far down the planning chain it goes depends on size — see below. Work that arrives from outside — bug reports, feature requests, unannounced PRs — enters through the triage lane (see [skills.md](skills.md)): verified, briefed, then dropped into the same implementation queue.
 
 ### Pick by build size
 
@@ -74,14 +78,14 @@ One question picks the depth: **can the build fit in one fresh context window?**
 
 ## Alternate paths
 
-| Path | Flow | Est. cost |
-|------|------|-----------|
-| New project | full pipeline | ~$0.04–0.13 |
-| Small feature | grill → spec → implement (build fits one window — [pick by build size](#pick-by-build-size)) | ~$0.02–0.05 |
-| Feature add | pick depth by [build size](#pick-by-build-size); cross-cutting: implement at max effort | ~$0.03–0.08 |
-| Bug fix | diagnosing-bugs → review → discuss → implement → loop | ~$0.05–0.18 |
-| Arch redesign | scan → spec → tickets → implement → review | ~$0.08–0.25 |
-| Prototype | prototype → iterate | ~$0.01 |
+| Path | Flow |
+|------|------|
+| New project | full pipeline |
+| Small feature | grill → spec → implement (build fits one window — [pick by build size](#pick-by-build-size)) |
+| Feature add | pick depth by [build size](#pick-by-build-size); cross-cutting: implement at max effort, then switch to GPT-6 Luna if DeepSeek repeatedly misses acceptance criteria |
+| Bug fix | diagnosing-bugs → plan → implement/review/fix loop → final QA |
+| Arch redesign | scan → spec → tickets → implement/review/fix loop → final QA |
+| Prototype | prototype → iterate |
 
 ---
 
